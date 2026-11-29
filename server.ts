@@ -42,15 +42,13 @@ async function runServer() {
     { correlationAndTimingMiddleware, authenticateToken, validateCsrf, errorHandler },
     { logger },
     { validateAdminEnvironment },
-    { attachSupportWebSocket },
-    { getBetterAuth }
+    { attachSupportWebSocket }
   ] = await Promise.all([
     import('./server/routes'),
     import('./server/middleware'),
     import('./server/logger'),
     import('./server/adminAuth'),
-    import('./server/supportMessenger'),
-    import('./server/betterAuth')
+    import('./server/supportMessenger')
   ]);
 
   // Global resilience listeners to prevent unexpected dev server process exits
@@ -139,13 +137,6 @@ async function runServer() {
 
   // Correlation IDs and Request Timing
   app.use(correlationAndTimingMiddleware);
-
-  // Better Auth endpoints must run before legacy bearer-token middleware.
-  // The existing dashboard auth UI is migrated in a later cutover step.
-  if (process.env.DATABASE_URL && process.env.BETTER_AUTH_SECRET) {
-    const { toNodeHandler } = await import('better-auth/node');
-    app.all('/api/auth/*', toNodeHandler(getBetterAuth()));
-  }
 
   // Authentication Context
   app.use(authenticateToken);
