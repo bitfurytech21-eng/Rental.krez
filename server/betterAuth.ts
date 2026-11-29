@@ -37,10 +37,16 @@ export function getBetterAuth() {
         sendVerificationEmail: async ({ user, url }) => {
           const { sendEmail } = await import('./emailService');
           await sendEmail({
-            to: user.email,
-            subject: 'Verify your Kretz account',
-            html: `<p>Hello ${String(user.name || 'Investor').replace(/[<>]/g, '')},</p><p>Please verify your email address to activate your Kretz account.</p><p><a href="${url}">Verify email</a></p>`,
-          } as any);
+            templateId: 'welcome',
+            recipient: user.email,
+            subjectOverride: 'Verify your email address — Kretz',
+            bypassAutomationCheck: true,
+            data: {
+              user_name: user.name || 'Investor',
+              user_email: user.email,
+              action_url: url,
+            },
+          });
         },
       },
       user: {
